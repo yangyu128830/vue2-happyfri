@@ -8,6 +8,16 @@ export default {
 			commit('ADD_ITEMNUM', 1);
 		}
 	},
+	//点击进入上一题
+	reduceNum({ commit, state }) {
+		if (state.itemNum > 1) {
+			commit('REDUCE_ITEMNUM', 1);
+		}
+	},
+	//跳转到指定题目
+	goToItem({ commit, state }, num) {
+		commit('ADD_ITEMNUM', num - state.itemNum);
+	},
 	//初始化信息
 	initializeData({ commit }) {
 		commit('INITIALIZE_DATA');

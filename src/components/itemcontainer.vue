@@ -9,20 +9,35 @@
     		<router-link to="item" class="start button_style" ></router-link>
     	</div>
     	<div v-if="fatherComponent == 'item'" >
-    		<div class="item_back item_container_style">
-    			<div class="item_list_container" v-if="itemDetail.length > 0">
-    				<header class="item_title">{{itemDetail[itemNum-1].topic_name}}</header>
-    				<ul>
-    					<li  v-for="(item, index) in itemDetail[itemNum-1].topic_answer" @click="choosed(index, item.topic_answer_id)" class="item_list">
-    						<span class="option_style" v-bind:class="{'has_choosed':choosedNum==index}">{{chooseType(index)}}</span>
-    						<span class="option_detail">{{item.answer_name}}</span>
-    					</li>
-    				</ul>
-    			</div>
-    		</div>
-    		<span class="next_item button_style" @click="nextItem" v-if="itemNum < itemDetail.length"></span>
-    		<span class="submit_item button_style" v-else @click="submitAnswer"></span>
-    	</div>
+			<div class="item_back item_container_style">
+				<div class="item_list_container" v-if="itemDetail.length > 0">
+					<header class="item_title">{{itemDetail[itemNum-1].topic_name}}</header>
+					<ul>
+						<li  v-for="(item, index) in itemDetail[itemNum-1].topic_answer" @click="choosed(index, item.topic_answer_id)" class="item_list">
+							<span class="option_style" v-bind:class="{'has_choosed':choosedNum==index}">{{chooseType(index)}}</span>
+							<span class="option_detail">{{item.answer_name}}</span>
+						</li>
+					</ul>
+				</div>
+			</div>
+			<!-- 上一题按钮 -->
+			<span class="prev_item button_style" @click="prevItem" v-if="itemNum > 1"></span>
+			<!-- 下一题按钮 -->
+			<span class="next_item button_style" @click="nextItem" v-if="itemNum < itemDetail.length"></span>
+			<!-- 提交按钮 -->
+			<span class="submit_item button_style" v-else @click="submitAnswer"></span>
+			<!-- 分页条 -->
+			<div class="pagination" v-if="itemDetail.length > 0">
+				<ul>
+					<li v-for="n in itemDetail.length" 
+						@click="goToItem(n)" 
+						class="page-item"
+						v-bind:class="{'active': n == itemNum}">
+						{{n}}
+					</li>
+				</ul>
+			</div>
+		</div>
   	</section>
 </template>
 
@@ -46,17 +61,22 @@ export default {
 	]),
   	methods: {
   		...mapActions([
-  			'addNum', 'initializeData',
+  			'addNum', 'initializeData', 'reduceNum', 'goToItem'
   		]),
   		//点击下一题
   		nextItem(){
   			if (this.choosedNum !== null) {
 	  			this.choosedNum = null;
 	  			//保存答案, 题目索引加一，跳到下一题
-	  			this.addNum(this.choosedId)
+			this.addNum(this.choosedId)
   			}else{
   				alert('您还没有选择答案哦')
   			}
+  		},
+  		//点击上一题
+  		prevItem() {
+  			this.choosedNum = null;
+  			this.reduceNum();
   		},
   		//索引0-3对应答案A-B
 	  	chooseType: type => {
@@ -88,6 +108,26 @@ export default {
 		if(this.fatherComponent == 'home') {
 			this.initializeData();
 			document.body.style.backgroundImage = 'url(./static/img/1-1.jpg)';
+		}
+	},
+	// 监听题目变化，恢复之前的答案
+	watch: {
+		itemNum(newVal) {
+			// 获取当前题目的答案
+			const answerId = this.$store.state.answerid[newVal - 1];
+			if (answerId) {
+				// 找到对应的答案索引
+				const currentAnswers = this.itemDetail[newVal - 1].topic_answer;
+				const index = currentAnswers.findIndex(item => item.topic_answer_id === answerId);
+				if (index !== -1) {
+					this.choosedNum = index;
+					this.choosedId = answerId;
+				}
+			} else {
+				// 没有答案则重置
+				this.choosedNum = null;
+				this.choosedId = null;
+			}
 		}
 	}
 }
@@ -147,8 +187,15 @@ export default {
 	.start{
         background-image: url(../images/1-4.png);
     }
+    .prev_item{
+    	background-image: url(../images/2-2.png);
+    	transform: rotate(180deg);
+    	left: 2rem;
+    }
     .next_item{
     	background-image: url(../images/2-2.png);
+    	right: 2rem;
+    	left: auto;
     }
     .submit_item{
     	background-image: url(../images/3-1.png);
@@ -193,8 +240,46 @@ export default {
 			border-color: #ffd400;
 		}
 		.option_detail{
-			width: 7.5rem;
-			padding-top: 0.11rem;
-		}
+		width: 7.5rem;
+		padding-top: 0.11rem;
 	}
+}
+/* 分页条样式 */
+.pagination{
+	position: absolute;
+	bottom: 2rem;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 100%;
+	text-align: center;
+	ul{
+		display: inline-block;
+		padding: 0;
+		margin: 0;
+		list-style: none;
+	}
+	.page-item{
+		display: inline-block;
+		margin: 0 0.15rem;
+		width: 0.8rem;
+		height: 0.8rem;
+		line-height: 0.8rem;
+		text-align: center;
+		font-size: 0.5rem;
+		color: #fff;
+		background-color: rgba(0, 0, 255, 0.5);
+		border-radius: 50%;
+		cursor: pointer;
+		transition: all 0.3s ease;
+	}
+	.page-item.active{
+		background-color: #ffd400;
+		color: #575757;
+		transform: scale(1.2);
+	}
+	.page-item:hover{
+		background-color: #ffd400;
+		color: #575757;
+	}
+}
 </style>
