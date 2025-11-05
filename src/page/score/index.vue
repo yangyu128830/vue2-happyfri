@@ -3,6 +3,8 @@
     	<div class="your_scores_container">
             <header class="your_scores"><span class="score_num">{{score}}</span><span class="fenshu">分！</span></header>
             <div class="result_tip">{{scoreTips}}</div>
+            <!-- 返回题目按钮 -->
+            <div class="back_button" @click="goBackToItems"></div>
         </div>
         <div class="share_button" @click="showCover"></div>
         <div class="share_code">
@@ -35,6 +37,10 @@ export default {
         document.body.style.backgroundImage = 'url(./static/img/4-1.jpg)';
     },
     methods: {
+        //返回题目页面
+        goBackToItems() {
+            this.$router.push('item');
+        },
         //计算分数
         computedScore(){
             this.answerid.forEach((item, index) => {
@@ -95,6 +101,14 @@ export default {
             font-size: 0.65rem;
             text-align: center;
         }
+    }
+    .back_button{
+        width: 4.35rem;
+        height: 2.1rem;
+        margin: 0.8rem auto 0;
+        background: url(../../images/2-2.png) no-repeat;
+        background-size: 100% 100%;
+        transform: rotate(180deg);
     }
     .share_button{
         width: 6.025rem;
