@@ -1,8 +1,15 @@
 import App from '../App'
 
 export default [{
+    path: '/login',
+    component: r => require.ensure([], () => r(require('../page/login')), 'login')
+}, {
+    path: '/register',
+    component: r => require.ensure([], () => r(require('../page/register')), 'register')
+}, {
     path: '/',
     component: App,
+    meta: { requiresAuth: true },
     children: [{
         path: '',
         component: r => require.ensure([], () => r(require('../page/home')), 'home')
