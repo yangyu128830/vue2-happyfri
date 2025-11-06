@@ -1,15 +1,8 @@
 import App from '../App'
 
 export default [{
-    path: '/login',
-    component: r => require.ensure([], () => r(require('../page/login')), 'login')
-}, {
-    path: '/register',
-    component: r => require.ensure([], () => r(require('../page/register')), 'register')
-}, {
     path: '/',
     component: App,
-    meta: { requiresAuth: true },
     children: [{
         path: '',
         component: r => require.ensure([], () => r(require('../page/home')), 'home')
@@ -19,5 +12,14 @@ export default [{
     }, {
         path: '/score',
         component: r => require.ensure([], () => r(require('../page/score')), 'score')
+    }, {
+        path: '/login',
+        component: r => require.ensure([], () => r(require('../page/login')), 'login')
+    }, {
+        path: '/register',
+        component: r => require.ensure([], () => r(require('../page/register')), 'register')
+    }, {
+        path: '/profile',
+        component: r => require.ensure([], () => r(require('../page/profile')), 'profile')
     }]
 }]
