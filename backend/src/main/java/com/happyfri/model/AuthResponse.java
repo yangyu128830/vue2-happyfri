@@ -1,21 +1,17 @@
 package com.happyfri.model;
 
 public class AuthResponse {
-
     private String token;
+    private String type = "Bearer";
+    private Integer userId;
     private String username;
-    private String message;
-    private int code;
+    private String nickname;
 
-    // Constructors
-    public AuthResponse() {
-    }
-
-    public AuthResponse(String token, String username, String message, int code) {
+    public AuthResponse(String token, Integer userId, String username, String nickname) {
         this.token = token;
+        this.userId = userId;
         this.username = username;
-        this.message = message;
-        this.code = code;
+        this.nickname = nickname;
     }
 
     // Getters and Setters
@@ -27,6 +23,22 @@ public class AuthResponse {
         this.token = token;
     }
 
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public Integer getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Integer userId) {
+        this.userId = userId;
+    }
+
     public String getUsername() {
         return username;
     }
@@ -35,19 +47,11 @@ public class AuthResponse {
         this.username = username;
     }
 
-    public String getMessage() {
-        return message;
+    public String getNickname() {
+        return nickname;
     }
 
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
-    public int getCode() {
-        return code;
-    }
-
-    public void setCode(int code) {
-        this.code = code;
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
     }
 }

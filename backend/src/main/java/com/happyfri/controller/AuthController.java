@@ -3,22 +3,18 @@ package com.happyfri.controller;
 import com.happyfri.entity.User;
 import com.happyfri.model.AuthRequest;
 import com.happyfri.model.AuthResponse;
-import com.happyfri.repository.UserRepository;
 import com.happyfri.service.UserDetailsServiceImpl;
+import com.happyfri.service.UserService;
 import com.happyfri.util.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/auth")
 public class AuthController {
 
     @Autowired
@@ -31,11 +27,9 @@ public class AuthController {
     private UserDetailsServiceImpl userDetailsService;
 
     @Autowired
-    private UserRepository userRepository;
+    private UserService userService;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
+    // 登录
     @PostMapping("/login")
     public ResponseEntity<?> createAuthenticationToken(@RequestBody AuthRequest authRequest) throws Exception {
         try {
@@ -43,26 +37,24 @@ public class AuthController {
                     new UsernamePasswordAuthenticationToken(authRequest.getUsername(), authRequest.getPassword())
             );
         } catch (Exception e) {
-            return ResponseEntity.ok(new AuthResponse(null, null, "用户名或密码错误", 401));
+            throw new Exception("Incorrect username or password", e);
         }
 
         final UserDetails userDetails = userDetailsService.loadUserByUsername(authRequest.getUsername());
-        final String token = jwtUtil.generateToken(userDetails);
+        final String jwt = jwtUtil.generateToken(userDetails);
+        User user = userService.findByUsername(authRequest.getUsername());
 
-        return ResponseEntity.ok(new AuthResponse(token, userDetails.getUsername(), "登录成功", 200));
+        return ResponseEntity.ok(new AuthResponse(jwt, user.getId(), user.getUsername(), user.getNickname()));
     }
 
+    // 注册
     @PostMapping("/register")
-    public ResponseEntity<?> registerUser(@RequestBody AuthRequest authRequest) {
-        if (userRepository.existsByUsername(authRequest.getUsername())) {
-            return ResponseEntity.ok(new AuthResponse(null, null, "用户名已存在", 400));
+    public ResponseEntity<?> registerUser(@RequestBody User user) {
+        try {
+            User registeredUser = userService.register(user);
+            return ResponseEntity.ok(registeredUser);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
-
-        User user = new User();
-        user.setUsername(authRequest.getUsername());
-        user.setPassword(passwordEncoder.encode(authRequest.getPassword()));
-        userRepository.save(user);
-
-        return ResponseEntity.ok(new AuthResponse(null, authRequest.getUsername(), "注册成功", 200));
     }
 }
