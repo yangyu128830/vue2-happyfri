@@ -22,9 +22,9 @@ module.exports = {
         assetsSubDirectory: 'static',
         assetsPublicPath: '/',
         context: [ //代理路径
-
+            '/api'
         ],
-        proxypath: 'https://mainsite-restapi.ele.me',
+        proxypath: 'http://localhost:8081',
         // CSS Sourcemaps off by default because relative paths are "buggy"
         // with this option, according to the CSS-Loader README
         // (https://github.com/webpack/css-loader#sourcemaps)
